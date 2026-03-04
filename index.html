@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Your Name — Digital Design Engineer</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:#080c08; --bg2:#0d120d; --surface:#111811; --border:#1a271a; --border2:#243324;
+      --text:#c8d8c0; --muted:#4a6045; --dim:#2e3e2a;
+      --amber:#e8a020; --green:#4ade80; --green2:#22c55e; --phosphor:#7fff7f; --red:#f87171;
+      --font-mono:'IBM Plex Mono',monospace; --font-sans:'IBM Plex Sans',sans-serif;
+    }
+    html { scroll-behavior: smooth; }
+    body { background:var(--bg); color:var(--text); font-family:var(--font-mono); overflow-x:hidden; }
+    body::after {
+      content:''; position:fixed; inset:0;
+      background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.07) 2px,rgba(0,0,0,0.07) 4px);
+      pointer-events:none; z-index:9000;
+    }
+    .circuit-bg {
+      position:fixed; inset:0; opacity:0.06;
+      background-image:linear-gradient(var(--green) 1px,transparent 1px),linear-gradient(90deg,var(--green) 1px,transparent 1px);
+      background-size:40px 40px;
+      mask-image:radial-gradient(ellipse 100% 100% at 50% 0%,black 40%,transparent 100%);
+      pointer-events:none; z-index:0;
+    }
+    nav {
+      position:fixed; top:0; left:0; right:0; z-index:500;
+      display:flex; justify-content:space-between; align-items:center;
+      padding:1rem 2.5rem;
+      background:rgba(8,12,8,0.93); backdrop-filter:blur(10px);
+      border-bottom:1px solid var(--border);
+    }
+    .nav-logo { font-size:0.78rem; font-weight:600; letter-spacing:0.12em; color:var(--phosphor); text-decoration:none; text-shadow:0 0 10px rgba(127,255,127,0.4); }
+    .nav-logo .dim { color:var(--muted); font-weight:300; }
+    .nav-links { display:flex; gap:2rem; list-style:none; }
+    .nav-links a { font-size:0.7rem; color:var(--muted); text-decoration:none; letter-spacing:0.1em; transition:color 0.2s,text-shadow 0.2s; }
+    .nav-links a:hover { color:var(--green); text-shadow:0 0 8px rgba(74,222,128,0.5); }
+    .nav-status { display:flex; align-items:center; gap:0.5rem; font-size:0.65rem; color:var(--muted); }
+    .status-dot { width:6px; height:6px; border-radius:50%; background:var(--green); box-shadow:0 0 6px var(--green); animation:blink 2.4s ease-in-out infinite; }
+    @keyframes blink { 0%,100%{opacity:1}50%{opacity:0.3} }
+    main { position:relative; z-index:1; }
+    section { padding:6rem 2.5rem; border-top:1px solid var(--border); }
+    .container { max-width:1100px; margin:0 auto; }
+    .sec-label { font-size:0.62rem; letter-spacing:0.2em; color:var(--muted); text-transform:uppercase; margin-bottom:0.5rem; display:flex; align-items:center; gap:0.75rem; }
+    .sec-label::before { content:''; display:inline-block; width:20px; height:1px; background:var(--green); box-shadow:0 0 4px var(--green); }
+    .sec-title { font-family:var(--font-sans); font-size:clamp(1.8rem,4vw,2.8rem); font-weight:700; letter-spacing:-0.02em; color:var(--text); line-height:1.1; margin-bottom:3rem; }
+    .sec-title .hl { color:var(--phosphor); }
+    #hero { min-height:100vh; display:flex; align-items:flex-end; padding:0 2.5rem 5rem; border-top:none; }
+    .hero-inner { max-width:1100px; margin:0 auto; width:100%; }
+    .hero-breadcrumb { font-size:0.68rem; color:var(--muted); letter-spacing:0.12em; margin-bottom:2rem; opacity:0; animation:fadeUp 0.7s 0.1s forwards; }
+    .hero-breadcrumb .hl { color:var(--amber); }
+    .hero-name { font-family:var(--font-sans); font-size:clamp(3rem,9vw,7.5rem); font-weight:700; letter-spacing:-0.04em; line-height:0.92; margin-bottom:1.5rem; opacity:0; animation:fadeUp 0.8s 0.25s forwards; }
+    .hero-name .outline { color:transparent; -webkit-text-stroke:1px var(--dim); }
+    .hero-name .glow { color:var(--phosphor); text-shadow:0 0 40px rgba(127,255,127,0.2); }
+    .hero-role { font-size:0.82rem; color:var(--muted); letter-spacing:0.08em; margin-bottom:3rem; opacity:0; animation:fadeUp 0.8s 0.4s forwards; }
+    .hero-role .pipe { color:var(--border2); margin:0 0.8rem; }
+    .hero-role .tag { color:var(--green); }
+    .hero-desc { max-width:520px; font-size:0.82rem; line-height:1.9; color:var(--muted); margin-bottom:3rem; opacity:0; animation:fadeUp 0.8s 0.55s forwards; }
+    .hero-cta { display:flex; gap:1rem; flex-wrap:wrap; opacity:0; animation:fadeUp 0.8s 0.7s forwards; }
+    .btn { display:inline-flex; align-items:center; gap:0.5rem; padding:0.7rem 1.6rem; font-family:var(--font-mono); font-size:0.72rem; letter-spacing:0.1em; text-decoration:none; transition:all 0.2s; cursor:pointer; border:none; }
+    .btn-primary { background:var(--green); color:#060c06; font-weight:600; clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px)); }
+    .btn-primary:hover { background:var(--phosphor); box-shadow:0 0 20px rgba(127,255,127,0.3); }
+    .btn-ghost { border:1px solid var(--border2); color:var(--muted); clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px)); }
+    .btn-ghost:hover { border-color:var(--green); color:var(--green); }
+    #about .about-grid { display:grid; grid-template-columns:1.4fr 1fr; gap:4rem; align-items:start; }
+    .about-text p { font-size:0.82rem; line-height:1.95; color:var(--muted); margin-bottom:1rem; }
+    .about-text p strong { color:var(--text); font-weight:500; }
+    .about-text p code { background:var(--surface); border:1px solid var(--border2); padding:0.1em 0.4em; font-size:0.78rem; color:var(--amber); }
+    .spec-block { border:1px solid var(--border2); background:var(--bg2); }
+    .spec-header { padding:0.75rem 1.25rem; border-bottom:1px solid var(--border2); font-size:0.62rem; color:var(--muted); letter-spacing:0.15em; display:flex; align-items:center; justify-content:space-between; }
+    .spec-header .dots { display:flex; gap:5px; }
+    .spec-header .dot { width:7px; height:7px; border-radius:50%; background:var(--border2); }
+    .spec-header .dot.active { background:var(--green); box-shadow:0 0 5px var(--green); }
+    .spec-row { display:flex; padding:0.65rem 1.25rem; border-bottom:1px solid var(--border); font-size:0.72rem; gap:1rem; }
+    .spec-row:last-child { border-bottom:none; }
+    .spec-key { color:var(--muted); min-width:110px; flex-shrink:0; }
+    .spec-val { color:var(--text); }
+    .spec-val .hl { color:var(--amber); }
+    .spec-val .g { color:var(--green); }
+    #projects .proj-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:1px; background:var(--border); border:1px solid var(--border); }
+    .proj-card { background:var(--bg); padding:2rem; transition:background 0.2s; position:relative; overflow:hidden; }
+    .proj-card::after { content:''; position:absolute; bottom:0; left:0; right:0; height:2px; background:linear-gradient(90deg,var(--green),transparent); transform:scaleX(0); transform-origin:left; transition:transform 0.4s; }
+    .proj-card:hover { background:var(--bg2); }
+    .proj-card:hover::after { transform:scaleX(1); }
+    .proj-id { font-size:0.6rem; color:var(--dim); letter-spacing:0.2em; margin-bottom:0.75rem; }
+    .proj-type { display:inline-block; font-size:0.6rem; padding:0.2rem 0.5rem; border:1px solid var(--border2); color:var(--muted); letter-spacing:0.08em; margin-bottom:0.75rem; }
+    .proj-type.rtl { border-color:rgba(232,160,32,0.3); color:var(--amber); }
+    .proj-type.ver { border-color:rgba(74,222,128,0.3); color:var(--green); }
+    .proj-type.fpga { border-color:rgba(127,255,127,0.25); color:var(--phosphor); }
+    .proj-title { font-family:var(--font-sans); font-size:1.05rem; font-weight:600; letter-spacing:-0.01em; margin-bottom:0.6rem; color:var(--text); }
+    .proj-desc { font-size:0.75rem; line-height:1.8; color:var(--muted); margin-bottom:1.25rem; }
+    .proj-tags { display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:1.5rem; }
+    .ptag { font-size:0.6rem; padding:0.2rem 0.55rem; background:var(--surface); border:1px solid var(--border2); color:var(--dim); letter-spacing:0.06em; }
+    .proj-link { font-size:0.68rem; color:var(--green); text-decoration:none; letter-spacing:0.08em; display:inline-flex; align-items:center; gap:0.4rem; transition:gap 0.2s; }
+    .proj-link:hover { gap:0.7rem; text-shadow:0 0 8px rgba(74,222,128,0.4); }
+    #library .filter-bar { display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:2rem; }
+    .filter-btn { font-family:var(--font-mono); font-size:0.65rem; letter-spacing:0.1em; padding:0.4rem 1rem; background:transparent; border:1px solid var(--border2); color:var(--muted); cursor:pointer; transition:all 0.2s; }
+    .filter-btn:hover,.filter-btn.active { border-color:var(--green); color:var(--green); background:rgba(74,222,128,0.04); }
+    .lib-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:1px; background:var(--border); border:1px solid var(--border); }
+    .lib-card { background:var(--bg); padding:1.5rem; transition:background 0.15s; }
+    .lib-card:hover { background:var(--bg2); }
+    .lib-card.hidden { display:none; }
+    .lib-cat { font-size:0.58rem; letter-spacing:0.18em; color:var(--muted); margin-bottom:0.5rem; text-transform:uppercase; }
+    .lib-title { font-size:0.85rem; font-weight:500; color:var(--text); margin-bottom:0.5rem; line-height:1.4; }
+    .lib-body { font-size:0.72rem; line-height:1.75; color:var(--muted); margin-bottom:1rem; }
+    .lib-body code { background:var(--surface); border:1px solid var(--border2); padding:0.1em 0.35em; color:var(--amber); font-size:0.7rem; }
+    .lib-meta { display:flex; align-items:center; justify-content:space-between; font-size:0.6rem; color:var(--dim); }
+    .lib-badge { padding:0.15rem 0.45rem; border:1px solid var(--border2); color:var(--muted); font-size:0.58rem; letter-spacing:0.06em; }
+    .lib-badge.sv { border-color:rgba(232,160,32,0.3); color:var(--amber); }
+    .lib-badge.uvm { border-color:rgba(74,222,128,0.3); color:var(--green2); }
+    .lib-badge.rtl { border-color:rgba(127,255,127,0.25); color:var(--phosphor); }
+    .lib-badge.timing { border-color:rgba(248,113,113,0.3); color:var(--red); }
+    #contact { text-align:center; }
+    #contact .sec-label { justify-content:center; }
+    #contact .sec-label::before { display:none; }
+    .contact-email { font-family:var(--font-sans); font-size:clamp(1.4rem,4vw,2.5rem); font-weight:700; letter-spacing:-0.02em; color:var(--text); text-decoration:none; display:inline-block; margin-bottom:2.5rem; position:relative; transition:color 0.2s; }
+    .contact-email::after { content:''; position:absolute; bottom:-4px; left:0; right:0; height:2px; background:var(--green); box-shadow:0 0 8px var(--green); }
+    .contact-email:hover { color:var(--phosphor); }
+    .contact-note { font-size:0.75rem; color:var(--muted); line-height:1.8; max-width:420px; margin:0 auto 2.5rem; }
+    .social-row { display:flex; justify-content:center; gap:1rem; flex-wrap:wrap; }
+    .social-link { font-size:0.68rem; color:var(--muted); text-decoration:none; padding:0.5rem 1.1rem; border:1px solid var(--border2); letter-spacing:0.1em; transition:all 0.2s; }
+    .social-link:hover { color:var(--green); border-color:var(--green); }
+    footer { padding:1.5rem 2.5rem; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; font-size:0.65rem; color:var(--dim); }
+    footer .hl { color:var(--muted); }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:none} }
+    .reveal { opacity:0; transform:translateY(24px); transition:opacity 0.6s ease,transform 0.6s ease; }
+    .reveal.vis { opacity:1; transform:none; }
+    @media(max-width:768px) {
+      nav { padding:1rem 1.5rem; }
+      .nav-status { display:none; }
+      section { padding:4rem 1.5rem; }
+      #hero { padding:0 1.5rem 4rem; }
+      #about .about-grid { grid-template-columns:1fr; gap:2.5rem; }
+      footer { flex-direction:column; gap:0.5rem; text-align:center; }
+    }
+  </style>
+</head>
+<body>
+<div class="circuit-bg"></div>
+
+<!-- Waveform SVG -->
+<svg viewBox="0 0 600 180" xmlns="http://www.w3.org/2000/svg" style="position:fixed;top:22%;right:0;width:44%;opacity:0.055;pointer-events:none;z-index:0;">
+  <polyline points="0,90 40,90 40,25 80,25 80,90 120,90 120,55 160,55 160,90 200,90 200,18 240,18 240,90 280,90 280,65 320,65 320,90 360,90 360,35 400,35 400,90 440,90 480,90 480,45 520,45 520,90 560,90 600,90"
+    fill="none" stroke="#4ade80" stroke-width="1.5"/>
+  <polyline points="0,140 60,140 60,110 100,110 100,140 150,140 150,120 200,120 200,140 250,140 250,105 300,105 300,140 350,140 600,140"
+    fill="none" stroke="#e8a020" stroke-width="1" opacity="0.6"/>
+</svg>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">YOUR_NAME<span class="dim">.v</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">about</a></li>
+    <li><a href="#projects">projects</a></li>
+    <li><a href="#library">library</a></li>
+    <li><a href="#contact">contact</a></li>
+  </ul>
+  <div class="nav-status"><div class="status-dot"></div>available for work</div>
+</nav>
+
+<main>
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-inner">
+    <div class="hero-breadcrumb">root@portfolio:~$ <span class="hl" id="typedCmd"></span><span id="typeCursor" style="color:var(--green)">▋</span></div>
+    <h1 class="hero-name">Your<br><span class="outline">Name</span><span class="glow">.</span></h1>
+    <div class="hero-role">
+      <span class="tag">Digital Design Engineer</span>
+      <span class="pipe">|</span>RTL Design<span class="pipe">|</span>Verification<span class="pipe">|</span>FPGA
+    </div>
+    <p class="hero-desc">Designing and verifying complex digital systems from architecture to tape-out. Experienced in RTL development, UVM-based verification environments, and timing closure across ASIC and FPGA flows.</p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn btn-primary">View Projects</a>
+      <a href="#contact" class="btn btn-ghost">Get In Touch</a>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <div class="reveal">
+      <p class="sec-label">01 — about</p>
+      <h2 class="sec-title">Engineer<br><span class="hl">Profile.</span></h2>
+    </div>
+    <div class="about-grid reveal">
+      <div class="about-text">
+        <p>I'm a <strong>Digital Design & Verification Engineer</strong> focused on building robust, high-performance hardware. My work spans RTL implementation in <code>SystemVerilog</code> and <code>VHDL</code>, full-chip verification with UVM, and sign-off flows across advanced process nodes.</p>
+        <p>I care about <strong>design quality from day one</strong> — clean RTL that maps efficiently to silicon, constrained-random testbenches that catch real bugs, and timing paths that close without last-minute heroics.</p>
+        <p>When not writing RTL or building scoreboards, I maintain a personal knowledge library of <strong>design patterns, verification strategies</strong>, and reference material — shared in the Library section below.</p>
+        <p>Currently open to <strong>new opportunities</strong> in digital design, verification, or mixed roles at IC companies, startups, or research labs.</p>
+      </div>
+      <div class="spec-block">
+        <div class="spec-header">ENGINEER_SPEC.yaml <div class="dots"><div class="dot active"></div><div class="dot active"></div><div class="dot"></div></div></div>
+        <div class="spec-row"><span class="spec-key">name:</span><span class="spec-val">Your Name</span></div>
+        <div class="spec-row"><span class="spec-key">role:</span><span class="spec-val"><span class="g">Digital Design</span> + Verification</span></div>
+        <div class="spec-row"><span class="spec-key">experience:</span><span class="spec-val"><span class="hl">X years</span> in ASIC/FPGA</span></div>
+        <div class="spec-row"><span class="spec-key">languages:</span><span class="spec-val">SystemVerilog, VHDL, TCL</span></div>
+        <div class="spec-row"><span class="spec-key">methodology:</span><span class="spec-val">UVM, OVM, Formal</span></div>
+        <div class="spec-row"><span class="spec-key">tools:</span><span class="spec-val">VCS, QuestaSim, Vivado</span></div>
+        <div class="spec-row"><span class="spec-key">process nodes:</span><span class="spec-val">7nm – 180nm</span></div>
+        <div class="spec-row"><span class="spec-key">status:</span><span class="spec-val"><span class="g">● AVAILABLE</span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="container">
+    <div class="reveal">
+      <p class="sec-label">02 — projects</p>
+      <h2 class="sec-title">Selected<br><span class="hl">Work.</span></h2>
+    </div>
+    <div class="proj-grid reveal">
+      <div class="proj-card">
+        <div class="proj-id">PROJ-001</div>
+        <span class="proj-type rtl">RTL Design</span>
+        <h3 class="proj-title">High-Speed Serial Interface Controller</h3>
+        <p class="proj-desc">Full RTL implementation of a multi-lane SerDes controller targeting 28Gbps. Includes clock domain crossings, gearboxing logic, and link training state machine.</p>
+        <div class="proj-tags"><span class="ptag">SystemVerilog</span><span class="ptag">CDC</span><span class="ptag">TSMC 7nm</span><span class="ptag">Synthesis</span></div>
+        <a href="#" class="proj-link">View Details →</a>
+      </div>
+      <div class="proj-card">
+        <div class="proj-id">PROJ-002</div>
+        <span class="proj-type ver">Verification</span>
+        <h3 class="proj-title">UVM Environment — AXI4 Subsystem</h3>
+        <p class="proj-desc">Complete UVM testbench for a multi-master AXI4 interconnect. Protocol-compliant VIP, coverage model, and constrained-random sequences achieving 98% functional coverage.</p>
+        <div class="proj-tags"><span class="ptag">UVM</span><span class="ptag">AXI4</span><span class="ptag">Coverage</span><span class="ptag">Assertions</span></div>
+        <a href="#" class="proj-link">View Details →</a>
+      </div>
+      <div class="proj-card">
+        <div class="proj-id">PROJ-003</div>
+        <span class="proj-type fpga">FPGA</span>
+        <h3 class="proj-title">RISC-V Core FPGA Prototype</h3>
+        <p class="proj-desc">Ported and optimized an RV32IMC core for Xilinx UltraScale+. Custom AXI4-Lite peripheral fabric, timing closure at 250MHz with full regression suite passing.</p>
+        <div class="proj-tags"><span class="ptag">RISC-V</span><span class="ptag">Vivado</span><span class="ptag">UltraScale+</span><span class="ptag">Timing</span></div>
+        <a href="#" class="proj-link">View Details →</a>
+      </div>
+      <div class="proj-card">
+        <div class="proj-id">PROJ-004</div>
+        <span class="proj-type ver">Formal</span>
+        <h3 class="proj-title">Formal Verification — Arbitration Logic</h3>
+        <p class="proj-desc">Applied JasperGold to verify liveness and fairness properties of a weighted round-robin arbiter. Identified and resolved two latent deadlock scenarios missed by simulation.</p>
+        <div class="proj-tags"><span class="ptag">JasperGold</span><span class="ptag">SVA</span><span class="ptag">Formal</span><span class="ptag">Arbitration</span></div>
+        <a href="#" class="proj-link">View Details →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LIBRARY -->
+<section id="library">
+  <div class="container">
+    <div class="reveal">
+      <p class="sec-label">03 — knowledge library</p>
+      <h2 class="sec-title">Reference &<br><span class="hl">Notes.</span></h2>
+    </div>
+    <div class="filter-bar reveal">
+      <button class="filter-btn active" data-filter="all">ALL</button>
+      <button class="filter-btn" data-filter="sv">SystemVerilog</button>
+      <button class="filter-btn" data-filter="uvm">UVM</button>
+      <button class="filter-btn" data-filter="rtl">RTL Patterns</button>
+      <button class="filter-btn" data-filter="timing">Timing</button>
+    </div>
+    <div class="lib-grid reveal" id="libGrid">
+      <div class="lib-card" data-cat="sv">
+        <div class="lib-cat">SystemVerilog</div>
+        <div class="lib-title">Interface & Modport Patterns</div>
+        <div class="lib-body">Using <code>interface</code> bundles with modports to cleanly pass signal groups between DUT and testbench. Reduces port lists and enables virtual interface handles in UVM components.</div>
+        <div class="lib-meta"><span class="lib-badge sv">SV</span><span>Design Basics</span></div>
+      </div>
+      <div class="lib-card" data-cat="uvm">
+        <div class="lib-cat">UVM</div>
+        <div class="lib-title">UVM RAL — Register Abstraction Layer</div>
+        <div class="lib-body">RAL provides a standardized API for register access. Key classes: <code>uvm_reg_block</code>, <code>uvm_reg</code>, <code>uvm_reg_field</code>. Frontdoor vs backdoor access trade-offs in regression.</div>
+        <div class="lib-meta"><span class="lib-badge uvm">UVM</span><span>Verification</span></div>
+      </div>
+      <div class="lib-card" data-cat="rtl">
+        <div class="lib-cat">RTL Patterns</div>
+        <div class="lib-title">Synchronous FIFO Design</div>
+        <div class="lib-body">For sync FIFOs use a simple counter difference for fill level. Overflow/underflow flags, programmable thresholds, and power-of-2 depth sizing for simple pointer wrap logic.</div>
+        <div class="lib-meta"><span class="lib-badge rtl">RTL</span><span>Memory Structures</span></div>
+      </div>
+      <div class="lib-card" data-cat="timing">
+        <div class="lib-cat">Timing</div>
+        <div class="lib-title">Setup & Hold Constraint Reference</div>
+        <div class="lib-body">Setup slack = required time − arrival time. Hold slack = arrival time − required time. Both must be ≥ 0. Core SDC: <code>set_input_delay</code>, <code>set_output_delay</code>, <code>create_clock</code>.</div>
+        <div class="lib-meta"><span class="lib-badge timing">TIMING</span><span>STA Basics</span></div>
+      </div>
+      <div class="lib-card" data-cat="sv">
+        <div class="lib-cat">SystemVerilog</div>
+        <div class="lib-title">Clocking Block & Program Block</div>
+        <div class="lib-body">Clocking blocks define input/output skews relative to a clock edge, preventing race conditions in testbenches. Use <code>@(cb)</code> to drive and sample signals synchronously.</div>
+        <div class="lib-meta"><span class="lib-badge sv">SV</span><span>Testbench</span></div>
+      </div>
+      <div class="lib-card" data-cat="uvm">
+        <div class="lib-cat">UVM</div>
+        <div class="lib-title">Sequence-Sequencer-Driver Flow</div>
+        <div class="lib-body">Sequence generates items via <code>start_item</code> / <code>finish_item</code>. Sequencer arbitrates. Driver pulls items with <code>get_next_item()</code> and signals done with <code>item_done()</code>.</div>
+        <div class="lib-meta"><span class="lib-badge uvm">UVM</span><span>Architecture</span></div>
+      </div>
+      <div class="lib-card" data-cat="rtl">
+        <div class="lib-cat">RTL Patterns</div>
+        <div class="lib-title">CDC — Two-Flop Synchronizer</div>
+        <div class="lib-body">The 2-FF synchronizer reduces MTBF for single-bit signals crossing clock domains. Never use for multi-bit buses — use gray coding, handshaking, or async FIFOs instead.</div>
+        <div class="lib-meta"><span class="lib-badge rtl">RTL</span><span>CDC</span></div>
+      </div>
+      <div class="lib-card" data-cat="timing">
+        <div class="lib-cat">Timing</div>
+        <div class="lib-title">False Path & Multicycle Path</div>
+        <div class="lib-body"><code>set_false_path</code> exempts a path from STA entirely. <code>set_multicycle_path</code> relaxes to N cycles. Overuse risks masking real violations — document every exception carefully.</div>
+        <div class="lib-meta"><span class="lib-badge timing">TIMING</span><span>Constraints</span></div>
+      </div>
+      <div class="lib-card" data-cat="uvm">
+        <div class="lib-cat">UVM</div>
+        <div class="lib-title">Functional Coverage Strategies</div>
+        <div class="lib-body">Define covergroups close to the data they observe. Use cross coverage for corner cases. Aim for 100% toggle + 95%+ functional. Review uncovered bins before closing a regression.</div>
+        <div class="lib-meta"><span class="lib-badge uvm">UVM</span><span>Coverage</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <div class="reveal">
+      <p class="sec-label">04 — contact</p>
+      <h2 class="sec-title">Let's build<br><span class="hl">something.</span></h2>
+      <p class="contact-note">Open to roles in digital design, verification, or mixed. Happy to discuss ASIC, FPGA, startups, or research. Drop me a line.</p>
+      <a href="mailto:your@email.com" class="contact-email">your@email.com</a>
+      <div class="social-row">
+        <a href="#" class="social-link">GitHub</a>
+        <a href="#" class="social-link">LinkedIn</a>
+        <a href="#" class="social-link">Resume ↗</a>
+        <a href="#" class="social-link">Google Scholar</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <span>© 2026 <span class="hl">Your Name</span>. All rights reserved.</span>
+  <span>Digital Design & Verification Engineer</span>
+</footer>
+
+<script>
+  // Typing effect
+  const cmd = document.getElementById('typedCmd');
+  const cur = document.getElementById('typeCursor');
+  const txt = 'whoami';
+  let i = 0;
+  setTimeout(() => {
+    const iv = setInterval(() => {
+      if (i < txt.length) cmd.textContent += txt[i++];
+      else { clearInterval(iv); setTimeout(() => cur.style.display='none', 800); }
+    }, 90);
+  }, 600);
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const ro = new IntersectionObserver(entries => {
+    entries.forEach((e,i) => { if(e.isIntersecting) setTimeout(() => e.target.classList.add('vis'), i*80); });
+  }, { threshold: 0.08 });
+  reveals.forEach(el => ro.observe(el));
+
+  // Library filter
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const f = btn.dataset.filter;
+      document.querySelectorAll('.lib-card').forEach(card => {
+        card.classList.toggle('hidden', f !== 'all' && card.dataset.cat !== f);
+      });
+    });
+  });
+
+  // Active nav
+  const secs = document.querySelectorAll('section[id]');
+  const navAs = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let cur = '';
+    secs.forEach(s => { if(window.scrollY >= s.offsetTop - 200) cur = s.id; });
+    navAs.forEach(a => {
+      const on = a.getAttribute('href') === '#' + cur;
+      a.style.color = on ? 'var(--green)' : '';
+      a.style.textShadow = on ? '0 0 8px rgba(74,222,128,0.5)' : '';
+    });
+  });
+</script>
+</body>
+</html>
